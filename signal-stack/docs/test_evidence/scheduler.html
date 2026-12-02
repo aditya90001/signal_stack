@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Signal Stack - Scheduler test</title>
+    <style>
+      :root { color-scheme: dark; font-family: Segoe UI, sans-serif; background: #0b1220; color: #e2e8f0; }
+      body { margin: 0; padding: 48px; }
+      main { max-width: 900px; margin: auto; }
+      h1 { font-size: 32px; }
+      .status { display: inline-block; padding: 6px 12px; border-radius: 999px; background: #064e3b; color: #a7f3d0; font-weight: 700; }
+      dl { display: grid; grid-template-columns: 190px 1fr; gap: 12px; padding: 24px; border: 1px solid #263449; border-radius: 12px; background: #111c2e; }
+      dt { color: #94a3b8; }
+      dd { margin: 0; overflow-wrap: anywhere; }
+      .note { padding: 16px; border-left: 3px solid #fbbf24; background: #1c2533; }
+      code { color: #bae6fd; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Scheduled weekly job verification</h1>
+      <p><span class="status">COMPLETED</span></p>
+      <dl>
+        <dt>Company</dt><dd>meet university (empty test target)</dd>
+        <dt>Company ID</dt><dd><code>68e57666-53be-4dc0-b99c-8b96c22c7e9e</code></dd>
+        <dt>Preflight</dt><dd>0 sources, 0 documents, 0 developments</dd>
+        <dt>Schedule endpoint</dt><dd>POST /companies/{company_id}/jobs/test-schedule?minutes=1</dd>
+        <dt>HTTP response</dt><dd>200 · status scheduled · timezone UTC</dd>
+        <dt>Scheduled for</dt><dd>2026-12-02 09:44:13 UTC</dd>
+        <dt>Crawl run</dt><dd><code>9538e572-4ff2-44b1-b669-dbce36cdfa4a</code></dd>
+        <dt>Run status</dt><dd>completed · 2026-12-02 09:44:13 UTC</dd>
+        <dt>Sources checked / new documents</dt><dd>0 / 0</dd>
+        <dt>Run errors</dt><dd>0</dd>
+        <dt>Briefs after run</dt><dd>4 total (one created by this scheduled job)</dd>
+      </dl>
+      <p class="note">This proves the in-process scheduler fired while the Render service was awake. It does not prove reliability during free-instance sleep or after a process restart.</p>
+      <p>Evidence source: HTTP schedule response plus the persisted <code>crawl_runs</code> row and brief count in Neon. No external sources or LLM calls were needed.</p>
+    </main>
+  </body>
+</html>
