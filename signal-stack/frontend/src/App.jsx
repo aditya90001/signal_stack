@@ -50,8 +50,6 @@ const navigation = [
   'Intelligence feed',
   'Monday brief',
   'Settings',
-  'Monday brief',
-  'Settings',
 ]
 
 const fieldLabels = {
@@ -276,9 +274,15 @@ function App() {
     selectedCompanyId && historyCompanyId !== selectedCompanyId,
   )
   const feedKey = `${selectedCompanyId}:${JSON.stringify(feedFilters)}`
+  const feedDateRangeInvalid = Boolean(
+    feedFilters.date_from &&
+      feedFilters.date_to &&
+      feedFilters.date_from > feedFilters.date_to,
+  )
   const feedLoading =
     activePage === 'Intelligence feed' &&
     Boolean(selectedCompanyId) &&
+    !feedDateRangeInvalid &&
     feedLoadedKey !== feedKey
 
   useEffect(() => {
@@ -393,7 +397,11 @@ function App() {
   }, [activePage, selectedCompanyId])
 
   useEffect(() => {
-    if (activePage !== 'Intelligence feed' || !selectedCompanyId) return
+    if (
+      activePage !== 'Intelligence feed' ||
+      !selectedCompanyId ||
+      feedDateRangeInvalid
+    ) return
 
     let active = true
     Promise.all([
@@ -422,7 +430,7 @@ function App() {
     return () => {
       active = false
     }
-  }, [activePage, feedFilters, feedKey, selectedCompanyId])
+  }, [activePage, feedDateRangeInvalid, feedFilters, feedKey, selectedCompanyId])
 
   useEffect(() => {
     if (
@@ -1646,6 +1654,8 @@ function App() {
                 <input
                   type="date"
                   value={feedFilters.date_from}
+                  max={feedFilters.date_to || undefined}
+                  aria-invalid={feedDateRangeInvalid}
                   onChange={(event) =>
                     setFeedFilters((current) => ({ ...current, date_from: event.target.value }))
                   }
@@ -1657,6 +1667,8 @@ function App() {
                 <input
                   type="date"
                   value={feedFilters.date_to}
+                  min={feedFilters.date_from || undefined}
+                  aria-invalid={feedDateRangeInvalid}
                   onChange={(event) =>
                     setFeedFilters((current) => ({ ...current, date_to: event.target.value }))
                   }
@@ -1709,6 +1721,11 @@ function App() {
               </label>
             </div>
 
+            {feedDateRangeInvalid && (
+              <p role="alert" className="rounded-lg border border-amber-900 bg-amber-950/50 p-3 text-sm text-amber-200">
+                “From” date must be on or before “To” date. Correct the range to load results.
+              </p>
+            )}
             {!selectedCompanyId && (
               <p className="rounded-xl border border-slate-800 p-5 text-slate-400">
                 Select a company to load its intelligence.
@@ -1717,7 +1734,7 @@ function App() {
             {feedLoading && (
               <p className="text-sm text-slate-400">Loading feed and evidence…</p>
             )}
-            {selectedCompanyId && !feedLoading && developments.length === 0 && (
+            {selectedCompanyId && !feedDateRangeInvalid && !feedLoading && developments.length === 0 && (
               <p className="rounded-xl border border-slate-800 p-5 text-slate-400">
                 No analyzed developments match these filters. Crawl public sources, then run analysis.
               </p>
